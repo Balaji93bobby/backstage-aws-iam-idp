@@ -1,0 +1,25 @@
+gitlabUrl: "http://gitlab.local:8929/"
+runnerToken: "<GITLAB_PROJECT_RUNNER_TOKEN>"
+
+rbac:
+  create: true
+serviceAccount:
+  create: true
+
+hostAliases:
+  - ip: "<HOST_DOCKER_BRIDGE_IP>"
+    hostnames:
+      - "gitlab.local"
+
+runners:
+  config: |
+    [[runners]]
+      request_concurrency = 2
+      clone_url = "http://gitlab.local:8929/"
+      [runners.kubernetes]
+        namespace = "{{.Release.Namespace}}"
+        image = "hashicorp/terraform:1.9.8"
+        pull_policy = "if-not-present"
+        [[runners.kubernetes.host_aliases]]
+          ip = "<HOST_DOCKER_BRIDGE_IP>"
+          hostnames = ["gitlab.local"]

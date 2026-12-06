@@ -1,0 +1,4 @@
+cluster/gitlab-runner-values.yaml
+.terraform/
+*.tfstate*
+.env
