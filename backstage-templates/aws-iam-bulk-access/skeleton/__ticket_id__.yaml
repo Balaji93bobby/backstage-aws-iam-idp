@@ -1,0 +1,4 @@
+ticket_id: "${{ values.ticket_id }}"
+requested_by: "${{ values.requested_by }}"
+justification: "${{ values.justification }}"
+users: ${{ values.users_yaml }}

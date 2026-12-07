@@ -1,0 +1,53 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: aws-iam-decommission
+  title: Decommission AWS IAM Users (Single or Bulk)
+  description: Revoke access and destroy one or multiple IDP-managed AWS IAM users via Atlantis MR.
+spec:
+  owner: platform-infra-team
+  type: infrastructure
+  parameters:
+    - title: Users to Decommission
+      required: [ticket_id, reason, usernames]
+      properties:
+        ticket_id:
+          title: Offboarding / Revocation Ticket ID
+          type: string
+          pattern: '^[A-Za-z0-9-]+$'
+        reason:
+          title: Decommission Reason
+          type: string
+          minLength: 5
+        usernames:
+          title: IAM Usernames to Revoke (1 or Many)
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            pattern: '^[a-z0-9-]+$'
+  steps:
+    - id: render
+      name: Render Decommission Manifest
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          ticket_id: ${{ parameters.ticket_id }}
+          reason: ${{ parameters.reason }}
+          requested_by: ${{ user.entity.metadata.name or 'backstage-guest' }}
+          usernames_yaml: ${{ parameters.usernames | dump }}
+        targetPath: iam-requests
+    - id: publish
+      name: Open GitLab MR for Atlantis Destroy Plan
+      action: publish:gitlab:merge-request
+      input:
+        repoUrl: gitlab.local:8929?owner=infra&repo=aws-infra
+        branchName: iam-decommission/${{ parameters.ticket_id }}
+        title: "chore(iam): [${{ parameters.ticket_id }}] Decommission IAM user(s)"
+        description: |
+          **Offboarding Ticket:** `${{ parameters.ticket_id }}`
+          **Reason:** ${{ parameters.reason }}
+          Verify Atlantis posts `- destroy` for ONLY the targeted users, then comment `atlantis apply`.
+        targetBranchName: main

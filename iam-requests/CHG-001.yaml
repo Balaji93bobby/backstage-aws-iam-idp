@@ -1,0 +1,7 @@
+ticket_id: "CHG-001"
+requested_by: "backstage-guest"
+justification: "Testing user creation via backstage"
+users:
+  - username: "backstage-test-user"
+    policy_arns:
+      - "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"

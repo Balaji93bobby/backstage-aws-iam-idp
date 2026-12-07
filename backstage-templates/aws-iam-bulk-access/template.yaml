@@ -1,0 +1,70 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: aws-iam-bulk-access
+  title: Provision or Update AWS IAM Users (Single or Bulk)
+  description: Create or update one or many AWS IAM users with least-privilege policies via Atlantis MR.
+spec:
+  owner: platform-infra-team
+  type: infrastructure
+  parameters:
+    - title: Ticket & User Access List
+      required: [ticket_id, justification, users]
+      properties:
+        ticket_id:
+          title: Ticket / Change ID
+          type: string
+          pattern: '^[A-Za-z0-9-]+$'
+          description: e.g., CHG-101 or DEV-TEAM-Q4
+        justification:
+          title: Business Justification
+          type: string
+          minLength: 8
+        users:
+          title: IAM Users & Policies (Add 1 or Many)
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [username, policy_arns]
+            properties:
+              username:
+                title: IAM Username
+                type: string
+                pattern: '^[a-z0-9-]+$'
+              policy_arns:
+                title: Approved AWS Managed Policies
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items:
+                  type: string
+                  enum:
+                    - arn:aws:iam::aws:policy/ReadOnlyAccess
+                    - arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+                    - arn:aws:iam::aws:policy/CloudWatchReadOnlyAccess
+                    - arn:aws:iam::aws:policy/AmazonEC2ReadOnlyAccess
+  steps:
+    - id: render
+      name: Render YAML Request Manifest
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          ticket_id: ${{ parameters.ticket_id }}
+          justification: ${{ parameters.justification }}
+          requested_by: ${{ user.entity.metadata.name or 'backstage-guest' }}
+          users_yaml: ${{ parameters.users | dump }}
+        targetPath: iam-requests
+    - id: publish
+      name: Open GitLab MR for Atlantis Plan
+      action: publish:gitlab:merge-request
+      input:
+        repoUrl: gitlab.local:8929?owner=infra&repo=aws-infra
+        branchName: iam-access/${{ parameters.ticket_id }}
+        title: "feat(iam): [${{ parameters.ticket_id }}] Provision/Update IAM users"
+        description: |
+          **Ticket:** `${{ parameters.ticket_id }}`
+          **Justification:** ${{ parameters.justification }}
+          Atlantis will post `terraform plan` below. Comment `atlantis apply` after review.
+        targetBranchName: main
