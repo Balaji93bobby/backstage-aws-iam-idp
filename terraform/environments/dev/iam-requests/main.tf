@@ -28,7 +28,3 @@ module "iam_users" {
   justification = each.value.justification
 }
 
-moved {
-  from = module.iam_user_backstage_test_user
-  to   = module.iam_users["backstage-test-user"]
-}
