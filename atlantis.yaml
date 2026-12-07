@@ -1,0 +1,12 @@
+version: 3
+projects:
+  - name: aws-dev-iam
+    dir: terraform/environments/dev/iam-requests
+    workspace: default
+    terraform_version: v1.9.8
+    autoplan:
+      when_modified:
+        - "*.tf"
+        - "../../../../iam-requests/*.yaml"
+      enabled: true
+    apply_requirements: [mergeable]

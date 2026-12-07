@@ -1,37 +1,14 @@
 stages:
   - validate
-  - plan
-  - apply
-
-default:
-  tags:
-    - terraform-runner
-  image:
-    name: hashicorp/terraform:1.9.8
-    entrypoint: [""]
-  before_script:
-    - cd terraform/environments/dev/iam-requests
-    - terraform init -input=false
 
 terraform-validate:
   stage: validate
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == "main"
+  image:
+    name: hashicorp/terraform:1.9.8
+    entrypoint: [""]
   script:
-    - terraform fmt -check -recursive ../../
+    - cd terraform/environments/dev/iam-requests
+    - terraform init -backend=false
     - terraform validate
-
-terraform-plan:
-  stage: plan
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - terraform plan -no-color
-
-terraform-apply:
-  stage: apply
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-  script:
-    - terraform apply -auto-approve

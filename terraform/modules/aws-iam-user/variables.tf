@@ -1,19 +1,13 @@
 variable "username" {
-  type        = string
-  description = "IAM username requested via Backstage"
+  type = string
 }
-
-variable "policy_arn" {
-  type        = string
-  description = "Pre-approved AWS managed policy ARN"
+variable "policy_arns" {
+  type    = list(string)
+  default = []
 }
-
 variable "requested_by" {
-  type        = string
-  description = "Backstage user entity that submitted the request"
+  type = string
 }
-
 variable "justification" {
-  type        = string
-  description = "Business justification recorded in Git audit trail"
+  type = string
 }
