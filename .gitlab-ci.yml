@@ -10,7 +10,7 @@ default:
     name: hashicorp/terraform:1.9.8
     entrypoint: [""]
   before_script:
-    - cd terraform/environments/dev
+    - cd terraform/environments/dev/iam-requests
     - terraform init -input=false
 
 terraform-validate:

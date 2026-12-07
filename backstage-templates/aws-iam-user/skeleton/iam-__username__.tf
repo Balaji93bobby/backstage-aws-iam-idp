@@ -1,5 +1,5 @@
 module "iam_user_${{ values.username | replace("-", "_") | replace(".", "_") }}" {
-  source = "../../../modules/aws-iam-user"
+  source = "../../../../modules/aws-iam-user"
 
   username      = "${{ values.username }}"
   policy_arn    = "${{ values.policy_arn }}"

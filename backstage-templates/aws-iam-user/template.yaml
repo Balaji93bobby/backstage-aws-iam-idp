@@ -52,7 +52,7 @@ spec:
         values:
           username: ${{ parameters.username }}
           policy_arn: ${{ parameters.policy_arn }}
-          requested_by: ${{ user.entity.metadata.name }}
+          requested_by: ${{ user.entity.metadata.name or 'backstage-guest' }}
           justification: ${{ parameters.justification }}
 
     - id: open-mr
