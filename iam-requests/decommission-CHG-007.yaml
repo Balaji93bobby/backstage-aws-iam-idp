@@ -1,0 +1,4 @@
+ticket_id: "CHG-007"
+requested_by: "backstage-guest"
+reason: "test for bulk user deletion"
+decommission_usernames: ["test-user-1","test-user-2"]
