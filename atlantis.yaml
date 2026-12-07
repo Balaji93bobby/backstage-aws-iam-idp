@@ -1,4 +1,5 @@
 version: 3
+automerge: true
 projects:
   - name: aws-dev-iam
     dir: terraform/environments/dev/iam-requests
