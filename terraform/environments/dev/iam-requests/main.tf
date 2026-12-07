@@ -2,7 +2,12 @@ locals {
   yaml_files = fileset("${path.module}/../../../../iam-requests", "*.yaml")
   parsed     = [for f in local.yaml_files : yamldecode(file("${path.module}/../../../../iam-requests/${f}"))]
 
-  # Flatten all active users across all ticket YAML files
+  # Collect all usernames marked for decommissioning across all decommission-*.yaml files
+  decommissioned_users = toset(flatten([
+    for req in local.parsed : lookup(req, "decommission_usernames", [])
+  ]))
+
+  # Flatten all active, non-decommissioned users across all ticket YAML files
   flat_users = flatten([
     for req in local.parsed : [
       for u in lookup(req, "users", []) : {
@@ -11,7 +16,7 @@ locals {
         requested_by  = lookup(req, "requested_by", "backstage-guest")
         justification = lookup(req, "justification", "IDP managed")
       }
-      if lookup(u, "active", true) == true
+      if lookup(u, "active", true) == true && !contains(local.decommissioned_users, u.username)
     ]
   ])
 
@@ -27,4 +32,3 @@ module "iam_users" {
   requested_by  = each.value.requested_by
   justification = each.value.justification
 }
-
