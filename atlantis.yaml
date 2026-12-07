@@ -9,4 +9,3 @@ projects:
         - "*.tf"
         - "../../../../iam-requests/*.yaml"
       enabled: true
-    apply_requirements: [mergeable]
