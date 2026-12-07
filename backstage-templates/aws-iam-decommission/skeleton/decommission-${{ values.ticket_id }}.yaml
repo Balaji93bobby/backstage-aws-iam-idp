@@ -1,7 +1,4 @@
 ticket_id: "${{ values.ticket_id }}"
 requested_by: "${{ values.requested_by }}"
 reason: "${{ values.reason }}"
-decommission_usernames:
-{%- for user in values.usernames %}
-  - "${{ user }}"
-{%- endfor %}
+decommission_usernames: ${{ values.usernames_yaml }}
